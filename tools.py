@@ -79,8 +79,6 @@ def create_issue(project_id: str, title: str, priority: str) -> dict:
 
 def update_issue_status(issue_id: str, new_status: str) -> dict:
     """이슈 상태를 TODO에서 IN_PROGRESS, IN_PROGRESS에서 DONE으로 진행한다."""
-
-    
     if new_status not in STATUSES:
         return _failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {new_status}")
 
@@ -89,7 +87,7 @@ def update_issue_status(issue_id: str, new_status: str) -> dict:
 
     if issue is None:
         return _failure("NOT_FOUND", f"이슈를 찾을 수 없습니다: {issue_id}")
-
+    
     previous_status = issue["status"]
 
     if new_status == previous_status:
