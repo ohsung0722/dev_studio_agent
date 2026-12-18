@@ -145,6 +145,12 @@ class UpdateIssueStatusTest(unittest.TestCase):
         result = update_issue_status("ISSUE-001", "DONE")
         self.assert_failed_without_change(result, "INVALID_TRANSITION")
 
+    def test_backward_is_invalid_transition(self):
+        self.before = STATE_PATH.read_bytes()
+        for issue_id, status in (("ISSUE-003", "IN_PROGRESS"), ("ISSUE-003", "TODO"), ("ISSUE-002", "TODO")):
+            result = update_issue_status(issue_id, status)
+            self.assert_failed_without_change(result, "INVALID_TRANSITION")
+
 
 if __name__ == "__main__":
     unittest.main()
