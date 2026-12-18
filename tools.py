@@ -17,6 +17,10 @@ def valid_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+STATUSES = ("TODO", "IN_PROGRESS", "DONE")
+PRIORITIES = ("LOW", "MEDIUM", "HIGH")
+
+STATUS = {'TODO'}
 
 
 def next_id(records, prefix):
@@ -29,8 +33,17 @@ def next_id(records, prefix):
 
 def list_issues(project_id: str, status: str | None = None) -> dict:
     """프로젝트의 이슈 목록을 조회하며 상태를 선택해 필터링할 수 있다."""
-    # TODO(Q1): 프로젝트를 확인하고 해당 프로젝트의 이슈를 상태 조건으로 필터링한다.
-    raise NotImplementedError("list_issues 구현 필요")
+    if status is not None and status not in STATUSES:
+        return failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {status}")
+    data = load_data()
+    if find(data["projects"], project_id) is None:
+        return failure("NOT_FOUND", f"프로젝트를 찾을 수 없습니다: {project_id}")
+    issues = [
+        {key: issue[key] for key in ("id", "title", "status", "priority")}
+        for issue in data["issues"]
+        if issue["project_id"] == project_id and (status is None or issue["status"] == status)
+    ]
+    return success(issues=issues)
 
 
 def create_issue(project_id: str, title: str, priority: str) -> dict:
