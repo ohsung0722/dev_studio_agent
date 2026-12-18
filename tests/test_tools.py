@@ -118,6 +118,15 @@ class UpdateIssueStatusTest(unittest.TestCase):
         self.assertEqual(result["error"]["code"], code)
         self.assertEqual(STATE_PATH.read_bytes(), self.before)
 
+    def test_dn4_todo_to_in_progress(self):
+        result = update_issue_status("ISSUE-001", "IN_PROGRESS")
+        self.assertEqual(result, {"ok": True, "data": {
+            "issue_id": "ISSUE-001", "previous_status": "TODO", "new_status": "IN_PROGRESS",
+        }})
+        self.assertEqual(statuses(), {
+            "ISSUE-001": "IN_PROGRESS", "ISSUE-002": "IN_PROGRESS", "ISSUE-003": "DONE",
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
