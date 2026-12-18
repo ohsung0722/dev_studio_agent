@@ -76,6 +76,13 @@ class CreateIssueTest(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(len(ids_), len(set(ids_)))
 
+    def test_de1_unknown_project_is_not_found(self):
+        before = STATE_PATH.read_bytes()
+        result = create_issue("PROJ-999", "오류 메시지 수정", "HIGH")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "NOT_FOUND")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
