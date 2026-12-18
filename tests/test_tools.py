@@ -96,6 +96,14 @@ class CreateIssueTest(unittest.TestCase):
         self.assertEqual(result["error"]["code"], "INVALID_INPUT")
         self.assertEqual(STATE_PATH.read_bytes(), before)
 
+    def test_only_low_medium_high_allowed(self):
+        for priority in ("LOW", "MEDIUM", "HIGH"):
+            result = create_issue("PROJ-001", "우선순위 확인", priority)
+            self.assertTrue(result["ok"], priority)
+            self.assertEqual(result["data"]["priority"], priority)
+        result = create_issue("PROJ-001", "우선순위 확인", "high")
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+
 
 if __name__ == "__main__":
     unittest.main()
