@@ -38,6 +38,11 @@ class BuildAgentTest(unittest.TestCase):
     def setUp(self):
         reset_data()
 
+    def test_registers_three_domain_tools(self):
+        model = fake(AIMessage(content="안녕하세요"))
+        build_agent(model)
+        self.assertEqual(model.bound_tools, ["list_issues", "create_issue", "update_issue_status"])
+
 
 if __name__ == "__main__":
     unittest.main()
