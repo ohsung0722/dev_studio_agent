@@ -43,6 +43,12 @@ class BuildAgentTest(unittest.TestCase):
         build_agent(model)
         self.assertEqual(model.bound_tools, ["list_issues", "create_issue", "update_issue_status"])
 
+    def test_ends_without_tool_calls(self):
+        model = fake(AIMessage(content="이슈 ID를 알려주세요."))
+        messages = run(model, "이슈 상태 바꿔줘")
+        self.assertEqual([type(m) for m in messages], [HumanMessage, AIMessage])
+        self.assertEqual(len(model.received), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
