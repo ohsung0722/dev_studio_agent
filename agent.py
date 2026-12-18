@@ -17,8 +17,8 @@ SYSTEM_PROMPT = (
 
 def build_agent(model=None):
     tools = [tool(function) for function in DOMAIN_TOOLS]
-    # shortcut: 모델 이름 고정, 다른 모델이 필요해지면 .env 설정으로 분리
-    model = (model or ChatOpenAI(model="gpt-4o-mini", temperature=0)).bind_tools(tools)
+    
+    model = (model or ChatOpenAI(model="gpt-6-luna", temperature=0)).bind_tools(tools)
 
     def call_model(state: MessagesState):
         response = model.invoke([SystemMessage(content=SYSTEM_PROMPT), *state["messages"]])
