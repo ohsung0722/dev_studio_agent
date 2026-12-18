@@ -151,6 +151,11 @@ class UpdateIssueStatusTest(unittest.TestCase):
             result = update_issue_status(issue_id, status)
             self.assert_failed_without_change(result, "INVALID_TRANSITION")
 
+    def test_unknown_issue_is_not_found(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-999", "IN_PROGRESS")
+        self.assert_failed_without_change(result, "NOT_FOUND")
+
 
 if __name__ == "__main__":
     unittest.main()
