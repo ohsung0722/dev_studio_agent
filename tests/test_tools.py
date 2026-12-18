@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from storage import STATE_PATH, load_data, reset_data
-from tools import list_issues
+from tools import create_issue, list_issues
 
 
 def ids(result):
@@ -52,6 +52,11 @@ class ListIssuesTest(unittest.TestCase):
         list_issues("PROJ-001", "DONE")
         list_issues("PROJ-999")
         self.assertEqual(STATE_PATH.read_bytes(), before)
+
+
+class CreateIssueTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
 
 
 if __name__ == "__main__":
