@@ -2,23 +2,23 @@ from storage import load_data, save_data
 from constants import STATUSES, PRIORITIES
 
 
-def success(**data):
+def _success(**data):
     return {"ok": True, "data": data}
 
 
-def failure(code, message):
+def _failure(code, message):
     return {"ok": False, "error": {"code": code, "message": message}}
 
 
-def find(records, record_id):
+def _find(records, record_id):
     return next((record for record in records if record["id"] == record_id), None)
 
 
-def valid_text(value):
+def _valid_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def next_id(records, prefix):
+def _next_id(records, prefix):
     used = {record["id"] for record in records}
     number = 1
     while f"{prefix}-{number:03d}" in used:
@@ -29,16 +29,16 @@ def next_id(records, prefix):
 def list_issues(project_id: str, status: str | None = None) -> dict:
     """프로젝트의 이슈 목록을 조회하며 상태를 선택해 필터링할 수 있다."""
     if status is not None and status not in STATUSES:
-        return failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {status}")
+        return _failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {status}")
     data = load_data()
-    if find(data["projects"], project_id) is None:
-        return failure("NOT_FOUND", f"프로젝트를 찾을 수 없습니다: {project_id}")
+    if _find(data["projects"], project_id) is None:
+        return _failure("NOT_FOUND", f"프로젝트를 찾을 수 없습니다: {project_id}")
     issues = [
         {key: issue[key] for key in ("id", "title", "status", "priority")}
         for issue in data["issues"]
         if issue["project_id"] == project_id and (status is None or issue["status"] == status)
     ]
-    return success(issues=issues)
+    return _success(issues=issues)
 
 
 def create_issue(project_id: str, title: str, priority: str) -> dict:
