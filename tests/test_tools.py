@@ -14,6 +14,11 @@ class ListIssuesTest(unittest.TestCase):
         # 매 테스트를 EVALUATION.md 초기값에서 시작 (data/state.json을 덮어씀)
         reset_data()
 
+    def test_dn1_all_issues(self):
+        result = list_issues("PROJ-001")
+        self.assertTrue(result["ok"])
+        self.assertEqual(ids(result), ["ISSUE-001", "ISSUE-002", "ISSUE-003"])
+
 
 if __name__ == "__main__":
     unittest.main()
