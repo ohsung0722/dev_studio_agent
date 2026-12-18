@@ -83,6 +83,13 @@ class CreateIssueTest(unittest.TestCase):
         self.assertEqual(result["error"]["code"], "NOT_FOUND")
         self.assertEqual(STATE_PATH.read_bytes(), before)
 
+    def test_blank_title_is_invalid_input(self):
+        before = STATE_PATH.read_bytes()
+        for title in ("", "   "):
+            result = create_issue("PROJ-001", title, "HIGH")
+            self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
