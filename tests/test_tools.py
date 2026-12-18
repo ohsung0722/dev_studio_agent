@@ -156,6 +156,14 @@ class UpdateIssueStatusTest(unittest.TestCase):
         result = update_issue_status("ISSUE-999", "IN_PROGRESS")
         self.assert_failed_without_change(result, "NOT_FOUND")
 
+    def test_same_status_succeeds_without_change(self):
+        before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-003", "DONE")
+        self.assertEqual(result, {"ok": True, "data": {
+            "issue_id": "ISSUE-003", "previous_status": "DONE", "new_status": "DONE",
+        }})
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
