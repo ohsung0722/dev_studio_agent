@@ -46,6 +46,13 @@ class ListIssuesTest(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["error"]["code"], "INVALID_INPUT")
 
+    def test_read_only(self):
+        before = STATE_PATH.read_bytes()
+        list_issues("PROJ-001")
+        list_issues("PROJ-001", "DONE")
+        list_issues("PROJ-999")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
