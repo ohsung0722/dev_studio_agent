@@ -90,6 +90,12 @@ class CreateIssueTest(unittest.TestCase):
             self.assertEqual(result["error"]["code"], "INVALID_INPUT")
         self.assertEqual(STATE_PATH.read_bytes(), before)
 
+    def test_invalid_priority_is_invalid_input(self):
+        before = STATE_PATH.read_bytes()
+        result = create_issue("PROJ-001", "오류 메시지 수정", "URGENT")
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
