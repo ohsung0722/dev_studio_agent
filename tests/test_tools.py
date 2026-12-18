@@ -41,6 +41,11 @@ class ListIssuesTest(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(result["error"]["code"], "NOT_FOUND")
 
+    def test_invalid_status_is_invalid_input(self):
+        result = list_issues("PROJ-001", "CANCELLED")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+
 
 if __name__ == "__main__":
     unittest.main()
