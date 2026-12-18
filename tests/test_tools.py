@@ -29,6 +29,13 @@ class ListIssuesTest(unittest.TestCase):
         self.assertEqual(ids(list_issues("PROJ-001")), all_ids)
         self.assertEqual(ids(list_issues("PROJ-001", None)), all_ids)
 
+    def test_no_match_returns_empty_list(self):
+        # 초기 데이터는 모든 상태에 이슈가 있어서, 이슈 없는 프로젝트를 넣은 데이터로 대체
+        data = {"projects": [{"id": "PROJ-002", "name": "빈 프로젝트"}], "issues": []}
+        with patch("tools.load_data", return_value=data):
+            result = list_issues("PROJ-002", "TODO")
+        self.assertEqual(result, {"ok": True, "data": {"issues": []}})
+
 
 if __name__ == "__main__":
     unittest.main()
