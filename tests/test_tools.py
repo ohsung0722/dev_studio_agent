@@ -140,6 +140,11 @@ class UpdateIssueStatusTest(unittest.TestCase):
         result = update_issue_status("ISSUE-001", "CANCELLED")
         self.assert_failed_without_change(result, "INVALID_INPUT")
 
+    def test_de3_skip_is_invalid_transition(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-001", "DONE")
+        self.assert_failed_without_change(result, "INVALID_TRANSITION")
+
 
 if __name__ == "__main__":
     unittest.main()
