@@ -28,16 +28,26 @@ def _next_id(records, prefix):
 
 def list_issues(project_id: str, status: str | None = None) -> dict:
     """프로젝트의 이슈 목록을 조회하며 상태를 선택해 필터링할 수 있다."""
+    
     if status is not None and status not in STATUSES:
         return _failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {status}")
+    
     data = load_data()
+
     if _find(data["projects"], project_id) is None:
         return _failure("NOT_FOUND", f"프로젝트를 찾을 수 없습니다: {project_id}")
-    issues = [
-        {key: issue[key] for key in ("id", "title", "status", "priority")}
-        for issue in data["issues"]
-        if issue["project_id"] == project_id and (status is None or issue["status"] == status)
-    ]
+    
+    issues = []
+    for issue in data["issues"]:
+        if issue["project_id"] == project_id and (status is None or issue["status"] == status):
+            filtered_issue = {
+                "id": issue["id"],
+                "title": issue["title"],
+                "status": issue["status"],
+                "priority": issue["priority"],
+            }
+            issues.append(filtered_issue)
+    
     return _success(issues=issues)
 
 
