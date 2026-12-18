@@ -58,6 +58,17 @@ class CreateIssueTest(unittest.TestCase):
     def setUp(self):
         reset_data()
 
+    def test_dn3_creates_todo_issue(self):
+        result = create_issue("PROJ-001", "오류 메시지 수정", "HIGH")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["data"], {
+            "id": "ISSUE-004", "project_id": "PROJ-001",
+            "title": "오류 메시지 수정", "status": "TODO", "priority": "HIGH",
+        })
+        issues = load_data()["issues"]
+        self.assertEqual(len(issues), 4)
+        self.assertEqual(issues[-1], result["data"])
+
 
 if __name__ == "__main__":
     unittest.main()
