@@ -1,0 +1,19 @@
+import unittest
+from unittest.mock import patch
+
+from storage import STATE_PATH, load_data, reset_data
+from tools import list_issues
+
+
+def ids(result):
+    return [issue["id"] for issue in result["data"]["issues"]]
+
+
+class ListIssuesTest(unittest.TestCase):
+    def setUp(self):
+        # 매 테스트를 EVALUATION.md 초기값에서 시작 (data/state.json을 덮어씀)
+        reset_data()
+
+
+if __name__ == "__main__":
+    unittest.main()
