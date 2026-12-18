@@ -66,6 +66,13 @@ class BuildAgentTest(unittest.TestCase):
         self.assertIn("INVALID_TRANSITION", messages[2].content)
         self.assertEqual(len(model.received), 2)
 
+    def test_sends_system_prompt_first(self):
+        model = fake(AIMessage(content="안녕하세요"))
+        run(model, "안녕")
+        first = model.received[0][0]
+        self.assertIsInstance(first, SystemMessage)
+        self.assertEqual(first.content, SYSTEM_PROMPT)
+
 
 if __name__ == "__main__":
     unittest.main()
