@@ -19,6 +19,11 @@ class ListIssuesTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(ids(result), ["ISSUE-001", "ISSUE-002", "ISSUE-003"])
 
+    def test_dn2_filter_by_status(self):
+        result = list_issues("PROJ-001", "IN_PROGRESS")
+        self.assertTrue(result["ok"])
+        self.assertEqual(ids(result), ["ISSUE-002"])
+
 
 if __name__ == "__main__":
     unittest.main()
