@@ -24,6 +24,11 @@ class ListIssuesTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(ids(result), ["ISSUE-002"])
 
+    def test_status_omitted_returns_every_issue_of_project(self):
+        all_ids = [i["id"] for i in load_data()["issues"] if i["project_id"] == "PROJ-001"]
+        self.assertEqual(ids(list_issues("PROJ-001")), all_ids)
+        self.assertEqual(ids(list_issues("PROJ-001", None)), all_ids)
+
 
 if __name__ == "__main__":
     unittest.main()
