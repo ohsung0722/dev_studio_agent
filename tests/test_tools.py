@@ -1,0 +1,58 @@
+import unittest
+from unittest.mock import patch
+
+from storage import STATE_PATH, load_data, reset_data
+from tools import list_issues
+
+
+def ids(result):
+    return [issue["id"] for issue in result["data"]["issues"]]
+
+
+class ListIssuesTest(unittest.TestCase):
+    def setUp(self):
+        # 매 테스트를 EVALUATION.md 초기값에서 시작 (data/state.json을 덮어씀)
+        reset_data()
+
+    def test_dn1_all_issues(self):
+        result = list_issues("PROJ-001")
+        self.assertTrue(result["ok"])
+        self.assertEqual(ids(result), ["ISSUE-001", "ISSUE-002", "ISSUE-003"])
+
+    def test_dn2_filter_by_status(self):
+        result = list_issues("PROJ-001", "IN_PROGRESS")
+        self.assertTrue(result["ok"])
+        self.assertEqual(ids(result), ["ISSUE-002"])
+
+    def test_status_omitted_returns_every_issue_of_project(self):
+        all_ids = [i["id"] for i in load_data()["issues"] if i["project_id"] == "PROJ-001"]
+        self.assertEqual(ids(list_issues("PROJ-001")), all_ids)
+        self.assertEqual(ids(list_issues("PROJ-001", None)), all_ids)
+
+    def test_no_match_returns_empty_list(self):
+        # 초기 데이터는 모든 상태에 이슈가 있어서, 이슈 없는 프로젝트를 넣은 데이터로 대체
+        data = {"projects": [{"id": "PROJ-002", "name": "빈 프로젝트"}], "issues": []}
+        with patch("tools.load_data", return_value=data):
+            result = list_issues("PROJ-002", "TODO")
+        self.assertEqual(result, {"ok": True, "data": {"issues": []}})
+
+    def test_unknown_project_is_not_found(self):
+        result = list_issues("PROJ-999")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "NOT_FOUND")
+
+    def test_invalid_status_is_invalid_input(self):
+        result = list_issues("PROJ-001", "CANCELLED")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+
+    def test_read_only(self):
+        before = STATE_PATH.read_bytes()
+        list_issues("PROJ-001")
+        list_issues("PROJ-001", "DONE")
+        list_issues("PROJ-999")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
