@@ -55,6 +55,7 @@ def create_issue(project_id: str, title: str, priority: str) -> dict:
     """프로젝트에 TODO 이슈를 등록한다. 우선순위는 LOW, MEDIUM, HIGH다."""
     if not _valid_text(title):
         return _failure("INVALID_INPUT", "제목을 입력하세요.")
+    
     if priority not in PRIORITIES:
         return _failure("INVALID_INPUT", f"우선순위는 {', '.join(PRIORITIES)} 중 하나여야 합니다: {priority}")
 
