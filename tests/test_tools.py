@@ -36,6 +36,11 @@ class ListIssuesTest(unittest.TestCase):
             result = list_issues("PROJ-002", "TODO")
         self.assertEqual(result, {"ok": True, "data": {"issues": []}})
 
+    def test_unknown_project_is_not_found(self):
+        result = list_issues("PROJ-999")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "NOT_FOUND")
+
 
 if __name__ == "__main__":
     unittest.main()
