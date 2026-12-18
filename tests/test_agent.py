@@ -59,6 +59,13 @@ class BuildAgentTest(unittest.TestCase):
         self.assertIsInstance(model.received[1][-1], ToolMessage)
         self.assertEqual(messages[-1].content, "ISSUE-002 하나입니다.")
 
+    def test_tool_failure_is_passed_to_model(self):
+        model = fake(call("update_issue_status", issue_id="ISSUE-001", new_status="DONE"),
+                     AIMessage(content="TODO에서 DONE으로 바로 바꿀 수 없습니다."))
+        messages = run(model, "ISSUE-001 완료로 바꿔줘")
+        self.assertIn("INVALID_TRANSITION", messages[2].content)
+        self.assertEqual(len(model.received), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
