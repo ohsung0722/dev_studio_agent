@@ -53,8 +53,28 @@ def list_issues(project_id: str, status: str | None = None) -> dict:
 
 def create_issue(project_id: str, title: str, priority: str) -> dict:
     """프로젝트에 TODO 이슈를 등록한다. 우선순위는 LOW, MEDIUM, HIGH다."""
-    # TODO(Q2): 프로젝트·제목·우선순위를 확인하고 TODO 이슈 한 건을 저장한다.
-    raise NotImplementedError("create_issue 구현 필요")
+    if not _valid_text(title):
+        return _failure("INVALID_INPUT", "제목을 입력하세요.")
+    
+    if priority not in PRIORITIES:
+        return _failure("INVALID_INPUT", f"우선순위는 {', '.join(PRIORITIES)} 중 하나여야 합니다: {priority}")
+
+    data = load_data()
+
+    if _find(data["projects"], project_id) is None:
+        return _failure("NOT_FOUND", f"프로젝트를 찾을 수 없습니다: {project_id}")
+
+    issue = {
+        "id": _next_id(data["issues"], "ISSUE"),
+        "project_id": project_id,
+        "title": title.strip(),
+        "status": "TODO",
+        "priority": priority,
+    }
+    data["issues"].append(issue)
+    save_data(data)
+
+    return _success(**issue)
 
 
 def update_issue_status(issue_id: str, new_status: str) -> dict:

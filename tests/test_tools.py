@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from storage import STATE_PATH, load_data, reset_data
-from tools import list_issues
+from tools import create_issue, list_issues
 
 
 def ids(result):
@@ -52,6 +52,57 @@ class ListIssuesTest(unittest.TestCase):
         list_issues("PROJ-001", "DONE")
         list_issues("PROJ-999")
         self.assertEqual(STATE_PATH.read_bytes(), before)
+
+
+class CreateIssueTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
+
+    def test_dn3_creates_todo_issue(self):
+        result = create_issue("PROJ-001", "오류 메시지 수정", "HIGH")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["data"], {
+            "id": "ISSUE-004", "project_id": "PROJ-001",
+            "title": "오류 메시지 수정", "status": "TODO", "priority": "HIGH",
+        })
+        issues = load_data()["issues"]
+        self.assertEqual(len(issues), 4)
+        self.assertEqual(issues[-1], result["data"])
+
+    def test_new_ids_are_unique(self):
+        first = create_issue("PROJ-001", "첫 번째", "LOW")["data"]["id"]
+        second = create_issue("PROJ-001", "두 번째", "LOW")["data"]["id"]
+        ids_ = [issue["id"] for issue in load_data()["issues"]]
+        self.assertNotEqual(first, second)
+        self.assertEqual(len(ids_), len(set(ids_)))
+
+    def test_de1_unknown_project_is_not_found(self):
+        before = STATE_PATH.read_bytes()
+        result = create_issue("PROJ-999", "오류 메시지 수정", "HIGH")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], "NOT_FOUND")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
+    def test_blank_title_is_invalid_input(self):
+        before = STATE_PATH.read_bytes()
+        for title in ("", "   "):
+            result = create_issue("PROJ-001", title, "HIGH")
+            self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
+    def test_invalid_priority_is_invalid_input(self):
+        before = STATE_PATH.read_bytes()
+        result = create_issue("PROJ-001", "오류 메시지 수정", "URGENT")
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
+    def test_only_low_medium_high_allowed(self):
+        for priority in ("LOW", "MEDIUM", "HIGH"):
+            result = create_issue("PROJ-001", "우선순위 확인", priority)
+            self.assertTrue(result["ok"], priority)
+            self.assertEqual(result["data"]["priority"], priority)
+        result = create_issue("PROJ-001", "우선순위 확인", "high")
+        self.assertEqual(result["error"]["code"], "INVALID_INPUT")
 
 
 if __name__ == "__main__":
