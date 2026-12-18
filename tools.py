@@ -1,4 +1,5 @@
 from storage import load_data, save_data
+from constants import STATUSES, PRIORITIES
 
 
 def success(**data):
@@ -15,12 +16,6 @@ def find(records, record_id):
 
 def valid_text(value):
     return isinstance(value, str) and bool(value.strip())
-
-
-STATUSES = ("TODO", "IN_PROGRESS", "DONE")
-PRIORITIES = ("LOW", "MEDIUM", "HIGH")
-
-STATUS = {'TODO'}
 
 
 def next_id(records, prefix):
