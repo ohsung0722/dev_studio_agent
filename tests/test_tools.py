@@ -127,6 +127,14 @@ class UpdateIssueStatusTest(unittest.TestCase):
             "ISSUE-001": "IN_PROGRESS", "ISSUE-002": "IN_PROGRESS", "ISSUE-003": "DONE",
         })
 
+    def test_dn5_in_progress_to_done(self):
+        result = update_issue_status("ISSUE-002", "DONE")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["data"]["previous_status"], "IN_PROGRESS")
+        self.assertEqual(statuses(), {
+            "ISSUE-001": "TODO", "ISSUE-002": "DONE", "ISSUE-003": "DONE",
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
