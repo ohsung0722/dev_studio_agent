@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from storage import STATE_PATH, load_data, reset_data
-from tools import create_issue, list_issues
+from tools import create_issue, list_issues, update_issue_status
 
 
 def ids(result):
@@ -103,6 +103,66 @@ class CreateIssueTest(unittest.TestCase):
             self.assertEqual(result["data"]["priority"], priority)
         result = create_issue("PROJ-001", "우선순위 확인", "high")
         self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+
+
+def statuses():
+    return {issue["id"]: issue["status"] for issue in load_data()["issues"]}
+
+
+class UpdateIssueStatusTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
+
+    def assert_failed_without_change(self, result, code):
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], code)
+        self.assertEqual(STATE_PATH.read_bytes(), self.before)
+
+    def test_dn4_todo_to_in_progress(self):
+        result = update_issue_status("ISSUE-001", "IN_PROGRESS")
+        self.assertEqual(result, {"ok": True, "data": {
+            "issue_id": "ISSUE-001", "previous_status": "TODO", "new_status": "IN_PROGRESS",
+        }})
+        self.assertEqual(statuses(), {
+            "ISSUE-001": "IN_PROGRESS", "ISSUE-002": "IN_PROGRESS", "ISSUE-003": "DONE",
+        })
+
+    def test_dn5_in_progress_to_done(self):
+        result = update_issue_status("ISSUE-002", "DONE")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["data"]["previous_status"], "IN_PROGRESS")
+        self.assertEqual(statuses(), {
+            "ISSUE-001": "TODO", "ISSUE-002": "DONE", "ISSUE-003": "DONE",
+        })
+
+    def test_de2_unknown_status_is_invalid_input(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-001", "CANCELLED")
+        self.assert_failed_without_change(result, "INVALID_INPUT")
+
+    def test_de3_skip_is_invalid_transition(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-001", "DONE")
+        self.assert_failed_without_change(result, "INVALID_TRANSITION")
+
+    def test_backward_is_invalid_transition(self):
+        self.before = STATE_PATH.read_bytes()
+        for issue_id, status in (("ISSUE-003", "IN_PROGRESS"), ("ISSUE-003", "TODO"), ("ISSUE-002", "TODO")):
+            result = update_issue_status(issue_id, status)
+            self.assert_failed_without_change(result, "INVALID_TRANSITION")
+
+    def test_unknown_issue_is_not_found(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-999", "IN_PROGRESS")
+        self.assert_failed_without_change(result, "NOT_FOUND")
+
+    def test_same_status_succeeds_without_change(self):
+        before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-003", "DONE")
+        self.assertEqual(result, {"ok": True, "data": {
+            "issue_id": "ISSUE-003", "previous_status": "DONE", "new_status": "DONE",
+        }})
+        self.assertEqual(STATE_PATH.read_bytes(), before)
 
 
 if __name__ == "__main__":

@@ -79,8 +79,30 @@ def create_issue(project_id: str, title: str, priority: str) -> dict:
 
 def update_issue_status(issue_id: str, new_status: str) -> dict:
     """이슈 상태를 TODO에서 IN_PROGRESS, IN_PROGRESS에서 DONE으로 진행한다."""
-    # TODO(Q3): 순방향 인접 전이인지 검증하고 해당 이슈만 변경한다.
-    raise NotImplementedError("update_issue_status 구현 필요")
+    if new_status not in STATUSES:
+        return _failure("INVALID_INPUT", f"상태는 {', '.join(STATUSES)} 중 하나여야 합니다: {new_status}")
+
+    data = load_data()
+    issue = _find(data["issues"], issue_id)
+
+    if issue is None:
+        return _failure("NOT_FOUND", f"이슈를 찾을 수 없습니다: {issue_id}")
+    
+    previous_status = issue["status"]
+
+    if new_status == previous_status:
+        return _success(issue_id=issue_id, previous_status=previous_status, new_status=new_status)
+
+    if STATUSES.index(new_status) != STATUSES.index(previous_status) + 1:
+        return _failure(
+            "INVALID_TRANSITION",
+            f"{previous_status}에서 {new_status}(으)로 바꿀 수 없습니다. 상태는 한 단계씩 앞으로만 진행합니다.",
+        )
+
+    issue["status"] = new_status
+    save_data(data)
+
+    return _success(issue_id=issue_id, previous_status=previous_status, new_status=new_status)
 
 
 DOMAIN_TOOLS = (list_issues, create_issue, update_issue_status)
