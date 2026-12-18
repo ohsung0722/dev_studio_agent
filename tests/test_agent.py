@@ -49,6 +49,16 @@ class BuildAgentTest(unittest.TestCase):
         self.assertEqual([type(m) for m in messages], [HumanMessage, AIMessage])
         self.assertEqual(len(model.received), 1)
 
+    def test_runs_tool_then_calls_model_again(self):
+        model = fake(call("list_issues", project_id="PROJ-001", status="IN_PROGRESS"),
+                     AIMessage(content="ISSUE-002 하나입니다."))
+        messages = run(model, "PROJ-001 진행 중 이슈 보여줘")
+        self.assertEqual([type(m) for m in messages], [HumanMessage, AIMessage, ToolMessage, AIMessage])
+        self.assertIn("ISSUE-002", messages[2].content)
+        self.assertNotIn("ISSUE-001", messages[2].content)
+        self.assertIsInstance(model.received[1][-1], ToolMessage)
+        self.assertEqual(messages[-1].content, "ISSUE-002 하나입니다.")
+
 
 if __name__ == "__main__":
     unittest.main()
