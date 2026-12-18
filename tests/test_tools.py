@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from storage import STATE_PATH, load_data, reset_data
-from tools import create_issue, list_issues
+from tools import create_issue, list_issues, update_issue_status
 
 
 def ids(result):
@@ -103,6 +103,20 @@ class CreateIssueTest(unittest.TestCase):
             self.assertEqual(result["data"]["priority"], priority)
         result = create_issue("PROJ-001", "우선순위 확인", "high")
         self.assertEqual(result["error"]["code"], "INVALID_INPUT")
+
+
+def statuses():
+    return {issue["id"]: issue["status"] for issue in load_data()["issues"]}
+
+
+class UpdateIssueStatusTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
+
+    def assert_failed_without_change(self, result, code):
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"]["code"], code)
+        self.assertEqual(STATE_PATH.read_bytes(), self.before)
 
 
 if __name__ == "__main__":
