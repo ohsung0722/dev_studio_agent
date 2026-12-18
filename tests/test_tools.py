@@ -135,6 +135,11 @@ class UpdateIssueStatusTest(unittest.TestCase):
             "ISSUE-001": "TODO", "ISSUE-002": "DONE", "ISSUE-003": "DONE",
         })
 
+    def test_de2_unknown_status_is_invalid_input(self):
+        self.before = STATE_PATH.read_bytes()
+        result = update_issue_status("ISSUE-001", "CANCELLED")
+        self.assert_failed_without_change(result, "INVALID_INPUT")
+
 
 if __name__ == "__main__":
     unittest.main()
