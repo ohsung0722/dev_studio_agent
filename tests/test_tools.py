@@ -69,6 +69,13 @@ class CreateIssueTest(unittest.TestCase):
         self.assertEqual(len(issues), 4)
         self.assertEqual(issues[-1], result["data"])
 
+    def test_new_ids_are_unique(self):
+        first = create_issue("PROJ-001", "첫 번째", "LOW")["data"]["id"]
+        second = create_issue("PROJ-001", "두 번째", "LOW")["data"]["id"]
+        ids_ = [issue["id"] for issue in load_data()["issues"]]
+        self.assertNotEqual(first, second)
+        self.assertEqual(len(ids_), len(set(ids_)))
+
 
 if __name__ == "__main__":
     unittest.main()
