@@ -25,7 +25,7 @@ def call_model(state: MessagesState, model):
 def build_agent(model=None):
     tools = [tool(function) for function in DOMAIN_TOOLS]
 
-    model = (model or ChatOpenAI(model="gpt-6-luna", temperature=0)).bind_tools(tools)
+    model = (model or ChatOpenAI(model="gpt-6-luna")).bind_tools(tools)
 
     graph = StateGraph(MessagesState)
     graph.add_node("model", partial(call_model, model=model))
