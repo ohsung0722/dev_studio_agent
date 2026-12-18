@@ -1,8 +1,10 @@
-from langchain_core.messages import AIMessage, SystemMessage
+from functools import partial
+
+from langchain_core.messages import SystemMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
-from langgraph.graph import END, START, MessagesState, StateGraph
-from langgraph.prebuilt import ToolNode
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
 
 from tools import DOMAIN_TOOLS
 
@@ -15,23 +17,20 @@ SYSTEM_PROMPT = (
 )
 
 
+def call_model(state: MessagesState, model):
+    response = model.invoke([SystemMessage(content=SYSTEM_PROMPT), *state["messages"]])
+    return {"messages": [response]}
+
+
 def build_agent(model=None):
     tools = [tool(function) for function in DOMAIN_TOOLS]
-    
+
     model = (model or ChatOpenAI(model="gpt-6-luna", temperature=0)).bind_tools(tools)
 
-    def call_model(state: MessagesState):
-        response = model.invoke([SystemMessage(content=SYSTEM_PROMPT), *state["messages"]])
-        return {"messages": [response]}
-
-    def route(state: MessagesState):
-        last = state["messages"][-1]
-        return "tools" if isinstance(last, AIMessage) and last.tool_calls else END
-
     graph = StateGraph(MessagesState)
-    graph.add_node("model", call_model)
+    graph.add_node("model", partial(call_model, model=model))
     graph.add_node("tools", ToolNode(tools))
     graph.add_edge(START, "model")
-    graph.add_conditional_edges("model", route, ["tools", END])
+    graph.add_conditional_edges("model", tools_condition)
     graph.add_edge("tools", "model")
     return graph.compile()
