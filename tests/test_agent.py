@@ -1,0 +1,43 @@
+import unittest
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+
+from agent import SYSTEM_PROMPT, build_agent
+from storage import reset_data
+
+
+class FakeModel(GenericFakeChatModel):
+    """정해진 응답을 순서대로 돌려주는 가짜 모델 (API 호출 없음)."""
+
+    received: list = []
+    bound_tools: list = []
+
+    def bind_tools(self, tools, **kwargs):
+        self.bound_tools = [t.name for t in tools]
+        return self
+
+    def _generate(self, messages, *args, **kwargs):
+        self.received.append(messages)
+        return super()._generate(messages, *args, **kwargs)
+
+
+def fake(*responses):
+    return FakeModel(messages=iter(responses), received=[])
+
+
+def call(name, **args):
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"call-{name}"}])
+
+
+def run(model, request):
+    return build_agent(model).invoke({"messages": [HumanMessage(content=request)]})["messages"]
+
+
+class BuildAgentTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
+
+
+if __name__ == "__main__":
+    unittest.main()
