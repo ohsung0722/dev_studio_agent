@@ -153,6 +153,14 @@ class SearchToolTest(unittest.TestCase):
         self.reviewed.append((question, query))
         return {"relevant": True, "rewrite": ""}
 
+    def test_returns_search_result_as_json(self):
+        result = self.search.invoke({"query": "잠금"})
+        self.assertIn("잠긴 계정", result)  # 한글을 \u로 바꾸지 않는다.
+        self.assertEqual(json.loads(result), {
+            "status": "found", "rewrites": 0,
+            "evidence": [{"text": "잠긴 계정", "source": "a.pdf", "page": 3}],
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
