@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from langchain_core.documents import Document
 from langchain_core.embeddings import DeterministicFakeEmbedding
@@ -8,7 +10,7 @@ from langchain_core.runnables import RunnableLambda
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from rag import build_index, hybrid_search, load_chunks, rerank
+from rag import build_index, build_search_tool, hybrid_search, load_chunks, rerank
 
 
 def write_pdf(path, pages):
@@ -129,6 +131,27 @@ class RerankTest(unittest.TestCase):
     def test_tied_scores_keep_candidate_order(self):
         evidence = rerank("질문", self.candidates, FakeRanker(dict.fromkeys(["low", "top", "mid", "last"], 0.5)))
         self.assertEqual([item["text"] for item in evidence], ["low", "top", "mid"])
+
+
+class SearchToolTest(unittest.TestCase):
+    def setUp(self):
+        doc = Document(page_content="잠긴 계정", metadata={"source": "a.pdf", "page": 3, "chunk_id": "a"})
+        retriever = RunnableLambda(lambda query: [doc])
+        self.build_index = self.replace("rag.build_index", return_value=(retriever, retriever))
+        self.load_ranker = self.replace("rag.HuggingFaceCrossEncoder", return_value=FakeRanker({"잠긴 계정": 0.9}))
+        # 검색 판정은 Q5 범위라 항상 근거를 찾은 것으로 둔다.
+        self.replace("search_flow.route_search", new=lambda state: "found")
+        self.reviewed = []
+        self.search = build_search_tool(self.review)
+
+    def replace(self, target, **options):
+        patcher = patch(target, **options)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def review(self, question, query, evidence):
+        self.reviewed.append((question, query))
+        return {"relevant": True, "rewrite": ""}
 
 
 if __name__ == "__main__":
