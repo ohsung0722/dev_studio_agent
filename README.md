@@ -23,6 +23,8 @@ V1 저장소에서 `v2` 브랜치를 만들고 키트 안의 파일을 기존 �
 python -m pip install -r requirements-v2.txt
 ```
 
+검색할 PDF는 저장소에 포함되지 않습니다. 저장소를 새로 받았다면 프로젝트 최상위 폴더에 `documents/`를 만들고 `login_requirements.pdf`와 `qa_rules.pdf`를 넣으세요.
+
 문서 검색을 처음 실행할 때 PDF를 읽어 메모리에 Chroma 인덱스를 만들고 CPU용 리랭커(`BAAI/bge-reranker-v2-m3`)를 내려받습니다. 대화와 검증에는 `gpt-6-luna`, 임베딩에는 `text-embedding-3-small`을 사용합니다.
 
 V1을 끝내지 못했다면 제출 후 제공된 기준 답안에서 시작하세요.
