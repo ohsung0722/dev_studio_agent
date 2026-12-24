@@ -80,6 +80,9 @@ class HybridSearchTest(unittest.TestCase):
     def test_same_chunk_is_returned_once(self):
         self.assertEqual(found_ids(ranked("a", "b"), ranked("a", "b")), ["a", "b"])
 
+    def test_chunk_found_by_both_beats_single_top_hit(self):
+        self.assertEqual(found_ids(ranked("a", "both"), ranked("b", "both"))[0], "both")
+
 
 if __name__ == "__main__":
     unittest.main()
