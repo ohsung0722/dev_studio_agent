@@ -16,8 +16,12 @@ class SearchState(TypedDict, total=False):
 
 
 def route_search(state):
-    # TODO(Q5): 관련 근거가 있으면 found, 유효한 새 검색어와 남은 횟수가 있으면 rewrite, 그 외 insufficient.
-    raise NotImplementedError('Q5 구현 필요')
+    if state["relevant"] and state["evidence"]:
+        return "found"
+    is_new_query = state["suggested_query"] not in ("", state["query"].strip())
+    if is_new_query and state["rewrites"] < MAX_REWRITES:
+        return "rewrite"
+    return "insufficient"
 
 
 def build_search_graph(retrieve, review):
@@ -29,8 +33,7 @@ def build_search_graph(retrieve, review):
         return {"relevant": judgment["relevant"], "suggested_query": judgment["rewrite"].strip()}
 
     def rewrite(state):
-        # TODO(Q5): suggested_query를 현재 query로 기록하고 rewrites를 증가시킨다.
-        raise NotImplementedError('Q5 구현 필요')
+        return {"query": state["suggested_query"], "rewrites": state["rewrites"] + 1}
 
     def found(state):
         return {"result": {"status": "found", "evidence": state["evidence"], "rewrites": state["rewrites"]}}

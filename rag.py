@@ -15,12 +15,25 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 DOCUMENTS = Path(__file__).resolve().parent / "documents"
 EMBEDDING_MODEL = "text-embedding-3-small"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+RRF_K = 60  # 역순위 점수의 관례적 상수. 클수록 1위와 하위 순위의 점수 차가 줄어든다.
 
 
 def load_chunks(directory=DOCUMENTS):
     """PDF 페이지를 청크로 나누고 출처·페이지·청크 ID를 붙인다."""
-    # TODO(Q1): PDF를 페이지별로 읽고 청크를 나눈 뒤 source, page, chunk_id를 채운다.
-    raise NotImplementedError('Q1 구현 필요')
+    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100)
+
+    chunks = []
+
+    for path in sorted(Path(directory).glob("*.pdf")):
+        for page in PyPDFLoader(str(path)).load():
+            number = page.metadata['page'] + 1
+
+            for order, chunk in enumerate(splitter.split_documents([page]), start=1):
+                chunk.metadata = {'source' : path.name, 'page' : number, 'chunk_id' : f'{path.name}:p{number}:c{order}'}
+
+                chunks.append(chunk)
+
+    return chunks
 
 
 def build_index(directory=DOCUMENTS, embeddings=None):
@@ -36,14 +49,28 @@ def build_index(directory=DOCUMENTS, embeddings=None):
 
 def hybrid_search(query, vector, keyword):
     """두 순위를 역순위 점수로 합치고 청크 ID 기준 중복을 제거한다."""
-    # TODO(Q2): 두 검색기의 결과를 청크 ID로 합치고 순위 점수가 높은 후보를 정렬한다.
-    raise NotImplementedError('Q2 구현 필요')
+
+    docs, scores = {}, {}
+    for retriever in (vector, keyword):
+        for rank, doc in enumerate(retriever.invoke(query), start=1):
+            chunk_id = doc.metadata['chunk_id']
+            docs[chunk_id] = doc
+            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (RRF_K + rank)
+
+    return [docs[chunk_id] for chunk_id in sorted(scores, key=scores.get, reverse=True)]
+
+
+
+def _get_score(pair):
+    return pair[0]
 
 
 def rerank(query, candidates, ranker, limit=3):
     """Cross-Encoder 점수로 재정렬하고 근거와 출처를 반환한다."""
-    # TODO(Q3): 질문·청크 쌍을 점수화하고 text, source, page가 담긴 상위 근거를 반환한다.
-    raise NotImplementedError('Q3 구현 필요')
+    scores = ranker.score([(query, doc.page_content) for doc in candidates])
+    ranked = sorted(zip(scores, candidates), key=_get_score, reverse=True)
+    return [{"text": doc.page_content, "source": doc.metadata["source"], "page": doc.metadata["page"]}
+            for _, doc in ranked[:limit]]
 
 
 
@@ -64,9 +91,8 @@ def build_search_tool(review, directory=DOCUMENTS):
         def retrieve(question):
             return rerank(question, hybrid_search(question, vector, keyword), ranker)
 
-        # TODO(Q4): build_search_graph(retrieve, review)를 만들고 invoke 결과의 result를 JSON으로 반환한다.
-        # 입력 상태는 original=query, query=query, rewrites=0이다.
-        raise NotImplementedError("Q4 구현 필요")
+        state = build_search_graph(retrieve, review).invoke({"original": query, "query": query, "rewrites": 0})
+        return json.dumps(state["result"], ensure_ascii=False)
 
     index = ranker = None
     lock = threading.Lock()
