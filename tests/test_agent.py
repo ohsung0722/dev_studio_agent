@@ -12,9 +12,11 @@ class FakeModel(GenericFakeChatModel):
 
     received: list = []
     bound_tools: list = []
+    bind_options: dict = {}
 
     def bind_tools(self, tools, **kwargs):
         self.bound_tools = [t.name for t in tools]
+        self.bind_options = kwargs
         return self
 
     def _generate(self, messages, *args, **kwargs):

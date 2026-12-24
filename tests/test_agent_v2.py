@@ -1,0 +1,33 @@
+import unittest
+from unittest.mock import patch
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+
+from agent_v2 import PROMPT, build_workflow
+from storage import load_data, reset_data
+from tests.test_agent import call, fake
+
+
+@tool
+def search_documents(query: str) -> str:
+    """문서를 검색한다."""
+    return '{"status": "found", "evidence": []}'
+
+
+def run(model, request):
+    workflow = build_workflow(model, None, search_documents)
+    return workflow.invoke({"question": request, "messages": [HumanMessage(content=request)]})
+
+
+class WorkflowTest(unittest.TestCase):
+    def setUp(self):
+        reset_data()
+        # 답안 검증은 Q5 범위라 항상 통과한 것으로 둔다.
+        patcher = patch("agent_v2.check_answer", return_value={"supported": True, "feedback": ""})
+        self.check_answer = patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+if __name__ == "__main__":
+    unittest.main()
