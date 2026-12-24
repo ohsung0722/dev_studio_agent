@@ -34,6 +34,11 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(model.bound_tools,
                          ["list_issues", "create_issue", "update_issue_status", "search_documents"])
 
+    def test_disables_parallel_tool_calls(self):
+        model = fake()
+        build_workflow(model, None, search_documents)
+        self.assertEqual(model.bind_options, {"parallel_tool_calls": False})
+
 
 if __name__ == "__main__":
     unittest.main()
