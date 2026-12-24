@@ -130,5 +130,10 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertFalse(self.check("확인할 수 없습니다.", passed(), content=NO_EVIDENCE)["supported"])
 
 
+class RouteReviewTest(unittest.TestCase):
+    def test_supported_finishes(self):
+        self.assertEqual(route_review({"supported": True, "revisions": 1}), "finish")
+
+
 if __name__ == "__main__":
     unittest.main()
