@@ -76,5 +76,10 @@ def found_ids(vector, keyword):
     return [doc.metadata["chunk_id"] for doc in hybrid_search("질문", vector, keyword)]
 
 
+class HybridSearchTest(unittest.TestCase):
+    def test_same_chunk_is_returned_once(self):
+        self.assertEqual(found_ids(ranked("a", "b"), ranked("a", "b")), ["a", "b"])
+
+
 if __name__ == "__main__":
     unittest.main()
