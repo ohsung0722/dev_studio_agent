@@ -172,6 +172,11 @@ class ReflectionTest(unittest.TestCase):
         self.run_with("거절합니다. [a.pdf p.9]", "거절합니다. [a.pdf p.3]")
         self.assertEqual(self.searches, 1)
 
+    def test_second_failure_ends_unverified(self):
+        result = self.run_with("거절합니다. [a.pdf p.9]", "거절합니다. [a.pdf p.8]")
+        self.assertIn("검증하지 못했습니다", result["answer"])
+        self.assertEqual(len(self.model.received), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
