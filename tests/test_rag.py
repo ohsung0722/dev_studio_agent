@@ -161,6 +161,10 @@ class SearchToolTest(unittest.TestCase):
             "evidence": [{"text": "잠긴 계정", "source": "a.pdf", "page": 3}],
         })
 
+    def test_starts_with_query_as_original_question(self):
+        self.search.invoke({"query": "잠금"})
+        self.assertEqual(self.reviewed, [("잠금", "잠금")])
+
 
 if __name__ == "__main__":
     unittest.main()
