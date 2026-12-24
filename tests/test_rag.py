@@ -139,8 +139,6 @@ class SearchToolTest(unittest.TestCase):
         retriever = RunnableLambda(lambda query: [doc])
         self.build_index = self.replace("rag.build_index", return_value=(retriever, retriever))
         self.load_ranker = self.replace("rag.HuggingFaceCrossEncoder", return_value=FakeRanker({"잠긴 계정": 0.9}))
-        # 검색 판정은 Q5 범위라 항상 근거를 찾은 것으로 둔다.
-        self.replace("search_flow.route_search", new=lambda state: "found")
         self.reviewed = []
         self.search = build_search_tool(self.review)
 
