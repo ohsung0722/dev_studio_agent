@@ -2,11 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from langchain_core.documents import Document
 from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.runnables import RunnableLambda
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from rag import build_index, load_chunks
+from rag import build_index, hybrid_search, load_chunks
 
 
 def write_pdf(path, pages):
@@ -61,6 +63,17 @@ class RagTest(unittest.TestCase):
         expected = {c.metadata["chunk_id"] for c in load_chunks(self.directory)}
         self.assertEqual(set(vector.vectorstore.get()["ids"]), expected)
         self.assertEqual({d.metadata["chunk_id"] for d in keyword.docs}, expected)
+
+
+def ranked(*chunk_ids):
+    """질문과 무관하게 정해진 순위로 청크를 돌려주는 검색기."""
+    return RunnableLambda(lambda query: [
+        Document(page_content=chunk_id, metadata={"chunk_id": chunk_id}) for chunk_id in chunk_ids
+    ])
+
+
+def found_ids(vector, keyword):
+    return [doc.metadata["chunk_id"] for doc in hybrid_search("질문", vector, keyword)]
 
 
 if __name__ == "__main__":
