@@ -105,6 +105,13 @@ class CheckAnswerTest(unittest.TestCase):
     def test_supported_answer_passes(self):
         self.assertTrue(self.check("거절합니다. [a.pdf p.3]", passed())["supported"])
 
+    def test_reviewer_sees_question_answer_and_tool_results(self):
+        self.check("거절합니다. [a.pdf p.3]", passed())
+        payload = json.loads(self.reviewer.received[0][-1].content)
+        self.assertEqual(payload["question"], "잠긴 계정은?")
+        self.assertEqual(payload["answer"], "거절합니다. [a.pdf p.3]")
+        self.assertEqual(payload["tool_results"], [{"tool": "search_documents", "content": EVIDENCE}])
+
 
 if __name__ == "__main__":
     unittest.main()
