@@ -110,6 +110,11 @@ class RerankTest(unittest.TestCase):
         ]
         self.ranker = FakeRanker({"low": 0.2, "top": 0.9, "mid": 0.5, "last": 0.1})
 
+    def test_scores_question_with_each_chunk_text(self):
+        rerank("질문", self.candidates, self.ranker)
+        self.assertEqual([tuple(pair) for pair in self.ranker.pairs],
+                         [("질문", "low"), ("질문", "top"), ("질문", "mid"), ("질문", "last")])
+
 
 if __name__ == "__main__":
     unittest.main()
