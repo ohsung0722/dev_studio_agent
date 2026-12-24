@@ -39,6 +39,13 @@ class WorkflowTest(unittest.TestCase):
         build_workflow(model, None, search_documents)
         self.assertEqual(model.bind_options, {"parallel_tool_calls": False})
 
+    def test_sends_system_prompt_first(self):
+        model = fake(AIMessage(content="안녕하세요"))
+        run(model, "안녕")
+        first = model.received[0][0]
+        self.assertIsInstance(first, SystemMessage)
+        self.assertEqual(first.content, PROMPT)
+
 
 if __name__ == "__main__":
     unittest.main()
