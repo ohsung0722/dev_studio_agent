@@ -46,6 +46,11 @@ class WorkflowTest(unittest.TestCase):
         self.assertIsInstance(first, SystemMessage)
         self.assertEqual(first.content, PROMPT)
 
+    def test_finishes_without_tool_calls(self):
+        result = run(fake(AIMessage(content="이슈 ID를 알려주세요.")), "이슈 상태 바꿔줘")
+        self.assertEqual(result["answer"], "이슈 ID를 알려주세요.")
+        self.check_answer.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
