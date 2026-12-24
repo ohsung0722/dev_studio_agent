@@ -37,6 +37,9 @@ class RagTest(unittest.TestCase):
         write_pdf(self.directory / "a.pdf", ["alpha " * 300, "beta"])
         write_pdf(self.directory / "b.pdf", ["gamma"])
 
+    def test_source_is_file_name(self):
+        self.assertEqual({c.metadata["source"] for c in load_chunks(self.directory)}, {"a.pdf", "b.pdf"})
+
 
 if __name__ == "__main__":
     unittest.main()
