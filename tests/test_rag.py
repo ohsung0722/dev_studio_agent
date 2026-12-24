@@ -49,6 +49,12 @@ class RagTest(unittest.TestCase):
         self.assertGreater(len(chunks), 3)
         self.assertEqual(len({c.metadata["chunk_id"] for c in chunks}), len(chunks))
 
+    def test_chunk_never_mixes_pages(self):
+        words = {("a.pdf", 1): "alpha", ("a.pdf", 2): "beta", ("b.pdf", 1): "gamma"}
+        for chunk in load_chunks(self.directory):
+            expected = words[chunk.metadata["source"], chunk.metadata["page"]]
+            self.assertEqual(set(chunk.page_content.split()), {expected})
+
 
 if __name__ == "__main__":
     unittest.main()
