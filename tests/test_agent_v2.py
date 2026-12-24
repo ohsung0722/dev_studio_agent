@@ -51,6 +51,15 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(result["answer"], "이슈 ID를 알려주세요.")
         self.check_answer.assert_not_called()
 
+    def test_domain_tool_answer_skips_validation(self):
+        model = fake(call("update_issue_status", issue_id="ISSUE-001", new_status="IN_PROGRESS"),
+                     AIMessage(content="변경했습니다."))
+        result = run(model, "ISSUE-001 진행 중으로 바꿔줘")
+        self.assertIsInstance(model.received[1][-1], ToolMessage)
+        self.assertEqual(result["answer"], "변경했습니다.")
+        self.assertEqual(load_data()["issues"][0]["status"], "IN_PROGRESS")
+        self.check_answer.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
