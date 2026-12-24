@@ -115,6 +115,10 @@ class RerankTest(unittest.TestCase):
         self.assertEqual([tuple(pair) for pair in self.ranker.pairs],
                          [("질문", "low"), ("질문", "top"), ("질문", "mid"), ("질문", "last")])
 
+    def test_default_returns_top_three_by_score(self):
+        evidence = rerank("질문", self.candidates, self.ranker)
+        self.assertEqual([item["text"] for item in evidence], ["top", "mid", "low"])
+
 
 if __name__ == "__main__":
     unittest.main()
