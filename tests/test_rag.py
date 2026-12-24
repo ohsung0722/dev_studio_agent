@@ -8,7 +8,7 @@ from langchain_core.runnables import RunnableLambda
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from rag import build_index, hybrid_search, load_chunks
+from rag import build_index, hybrid_search, load_chunks, rerank
 
 
 def write_pdf(path, pages):
@@ -89,6 +89,26 @@ class HybridSearchTest(unittest.TestCase):
     def test_chunk_found_by_one_retriever_is_kept(self):
         self.assertEqual(found_ids(ranked("a"), ranked()), ["a"])
         self.assertEqual(found_ids(ranked(), ranked("b")), ["b"])
+
+
+class FakeRanker:
+    """모델을 내려받지 않도록 본문별로 정해진 점수를 돌려준다."""
+
+    def __init__(self, scores):
+        self.scores = scores
+
+    def score(self, pairs):
+        self.pairs = pairs
+        return [self.scores[text] for _, text in pairs]
+
+
+class RerankTest(unittest.TestCase):
+    def setUp(self):
+        self.candidates = [
+            Document(page_content=text, metadata={"source": "a.pdf", "page": page, "chunk_id": text})
+            for page, text in enumerate(["low", "top", "mid", "last"], start=1)
+        ]
+        self.ranker = FakeRanker({"low": 0.2, "top": 0.9, "mid": 0.5, "last": 0.1})
 
 
 if __name__ == "__main__":
