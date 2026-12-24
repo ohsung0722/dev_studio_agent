@@ -134,6 +134,9 @@ class RouteReviewTest(unittest.TestCase):
     def test_supported_finishes(self):
         self.assertEqual(route_review({"supported": True, "revisions": 1}), "finish")
 
+    def test_first_failure_revises(self):
+        self.assertEqual(route_review({"supported": False, "revisions": 0}), "revise")
+
 
 if __name__ == "__main__":
     unittest.main()
