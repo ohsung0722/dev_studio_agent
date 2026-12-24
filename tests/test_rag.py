@@ -119,6 +119,9 @@ class RerankTest(unittest.TestCase):
         evidence = rerank("질문", self.candidates, self.ranker)
         self.assertEqual([item["text"] for item in evidence], ["top", "mid", "low"])
 
+    def test_limit_caps_evidence(self):
+        self.assertEqual(len(rerank("질문", self.candidates, self.ranker, limit=1)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
