@@ -156,6 +156,11 @@ class ReflectionTest(unittest.TestCase):
         workflow = build_workflow(self.model, FakeReviewer(passed(), passed()), search_documents)
         return workflow.invoke({"question": "잠긴 계정은?", "messages": [HumanMessage(content="잠긴 계정은?")]})
 
+    def test_wrong_page_is_revised_then_finishes(self):
+        result = self.run_with("거절합니다. [a.pdf p.9]", "거절합니다. [a.pdf p.3]")
+        self.assertEqual(result["answer"], "거절합니다. [a.pdf p.3]")
+        self.assertEqual(result["revisions"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
