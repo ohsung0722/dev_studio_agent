@@ -46,6 +46,10 @@ class SearchGraphTest(unittest.TestCase):
         self.assertEqual(result, {"status": "insufficient", "evidence": [], "rewrites": 0})
         self.assertEqual(len(self.queries), 1)
 
+    def test_empty_query_stops(self):
+        self.assertEqual(self.search(judge(False, " "))["status"], "insufficient")
+        self.assertEqual(len(self.queries), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
