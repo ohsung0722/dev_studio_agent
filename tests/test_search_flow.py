@@ -1,0 +1,32 @@
+import unittest
+
+from search_flow import build_search_graph
+
+EVIDENCE = [{"text": "잠긴 계정", "source": "a.pdf", "page": 3}]
+
+
+def judge(relevant, rewrite=""):
+    return {"relevant": relevant, "rewrite": rewrite}
+
+
+class SearchGraphTest(unittest.TestCase):
+    def search(self, *judgments, evidence=EVIDENCE):
+        """정해진 판정을 순서대로 돌려주고, 검색기에 들어온 검색어를 기록한다."""
+        self.queries = []
+        self.originals = []
+        judgments = iter(judgments)
+
+        def retrieve(query):
+            self.queries.append(query)
+            return evidence
+
+        def review(original, query, found):
+            self.originals.append(original)
+            return next(judgments)
+
+        graph = build_search_graph(retrieve, review)
+        return graph.invoke({"original": "락 걸린 유저", "query": "락 걸린 유저", "rewrites": 0})["result"]
+
+
+if __name__ == "__main__":
+    unittest.main()
