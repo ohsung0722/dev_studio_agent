@@ -27,6 +27,11 @@ class SearchGraphTest(unittest.TestCase):
         graph = build_search_graph(retrieve, review)
         return graph.invoke({"original": "락 걸린 유저", "query": "락 걸린 유저", "rewrites": 0})["result"]
 
+    def test_relevant_evidence_is_found_without_rewrite(self):
+        result = self.search(judge(True))
+        self.assertEqual(result, {"status": "found", "evidence": EVIDENCE, "rewrites": 0})
+        self.assertEqual(self.queries, ["락 걸린 유저"])
+
 
 if __name__ == "__main__":
     unittest.main()
