@@ -15,6 +15,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 DOCUMENTS = Path(__file__).resolve().parent / "documents"
 EMBEDDING_MODEL = "text-embedding-3-small"
 RERANK_MODEL = "BAAI/bge-reranker-v2-m3"
+RRF_K = 60  # 역순위 점수의 관례적 상수. 클수록 1위와 하위 순위의 점수 차가 줄어든다.
 
 
 def load_chunks(directory=DOCUMENTS):
@@ -48,8 +49,16 @@ def build_index(directory=DOCUMENTS, embeddings=None):
 
 def hybrid_search(query, vector, keyword):
     """두 순위를 역순위 점수로 합치고 청크 ID 기준 중복을 제거한다."""
-    # TODO(Q2): 두 검색기의 결과를 청크 ID로 합치고 순위 점수가 높은 후보를 정렬한다.
-    raise NotImplementedError('Q2 구현 필요')
+
+    docs, scores = {}, {}
+    for retriever in (vector, keyword):
+        for rank, doc in enumerate(retriever.invoke(query), start=1):
+            chunk_id = doc.metadata['chunk_id']
+            docs[chunk_id] = doc
+            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (RRF_K + rank)
+
+    return [docs[chunk_id] for chunk_id in sorted(scores, key=scores.get, reverse=True)]
+
 
 
 def rerank(query, candidates, ranker, limit=3):
