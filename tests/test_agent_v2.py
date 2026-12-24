@@ -126,6 +126,9 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertFalse(result["supported"])
         self.assertTrue(result["feedback"])
 
+    def test_answer_without_evidence_fails(self):
+        self.assertFalse(self.check("확인할 수 없습니다.", passed(), content=NO_EVIDENCE)["supported"])
+
 
 if __name__ == "__main__":
     unittest.main()
