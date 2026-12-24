@@ -121,6 +121,11 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertFalse(result["supported"])
         self.assertIn("[a.pdf p.9]", result["feedback"])
 
+    def test_missing_citation_fails(self):
+        result = self.check("거절합니다.", passed())
+        self.assertFalse(result["supported"])
+        self.assertTrue(result["feedback"])
+
 
 if __name__ == "__main__":
     unittest.main()
