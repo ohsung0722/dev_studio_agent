@@ -116,6 +116,11 @@ class CheckAnswerTest(unittest.TestCase):
         result = self.check("허용합니다. [a.pdf p.3]", {"supported": False, "feedback": "근거와 반대입니다."})
         self.assertEqual(result, {"supported": False, "feedback": "근거와 반대입니다."})
 
+    def test_wrong_page_fails_with_citation_in_feedback(self):
+        result = self.check("거절합니다. [a.pdf p.3][a.pdf p.9]", passed())
+        self.assertFalse(result["supported"])
+        self.assertIn("[a.pdf p.9]", result["feedback"])
+
 
 if __name__ == "__main__":
     unittest.main()
