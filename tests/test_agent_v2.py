@@ -28,6 +28,12 @@ class WorkflowTest(unittest.TestCase):
         self.check_answer = patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_binds_domain_and_document_tools(self):
+        model = fake()
+        build_workflow(model, None, search_documents)
+        self.assertEqual(model.bound_tools,
+                         ["list_issues", "create_issue", "update_issue_status", "search_documents"])
+
 
 if __name__ == "__main__":
     unittest.main()
