@@ -1,10 +1,11 @@
+import json
 import unittest
 from unittest.mock import patch
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from agent_v2 import PROMPT, build_workflow
+from agent_v2 import PROMPT, build_workflow, check_answer, route_review
 from storage import load_data, reset_data
 from tests.test_agent import call, fake
 
@@ -23,7 +24,7 @@ def run(model, request):
 class WorkflowTest(unittest.TestCase):
     def setUp(self):
         reset_data()
-        # 답안 검증은 Q5 범위라 항상 통과한 것으로 둔다.
+        # 경로만 확인하도록 답안 검증은 항상 통과한 것으로 둔다.
         patcher = patch("agent_v2.check_answer", return_value={"supported": True, "feedback": ""})
         self.check_answer = patcher.start()
         self.addCleanup(patcher.stop)
@@ -71,6 +72,35 @@ class WorkflowTest(unittest.TestCase):
         result = run(model, "ISSUE-001 상태와 로그인 요건은?")
         self.assertEqual(result["draft"], "ISSUE-001은 TODO입니다.")
         self.check_answer.assert_called_once()
+
+
+EVIDENCE = json.dumps({"status": "found", "rewrites": 0, "evidence": [
+    {"text": "잠긴 계정은 거절한다.", "source": "a.pdf", "page": 3},
+]}, ensure_ascii=False)
+NO_EVIDENCE = json.dumps({"status": "insufficient", "rewrites": 1, "evidence": []})
+
+
+class FakeReviewer:
+    """정해진 판정을 순서대로 돌려주고 받은 메시지를 기록한다."""
+
+    def __init__(self, *judgments):
+        self.judgments = iter(judgments)
+        self.received = []
+
+    def invoke(self, messages):
+        self.received.append(messages)
+        return next(self.judgments)
+
+
+def passed():
+    return {"supported": True, "feedback": ""}
+
+
+class CheckAnswerTest(unittest.TestCase):
+    def check(self, draft, *judgments, content=EVIDENCE):
+        self.reviewer = FakeReviewer(*judgments)
+        message = ToolMessage(content=content, name="search_documents", tool_call_id="1")
+        return check_answer({"question": "잠긴 계정은?", "draft": draft, "messages": [message]}, self.reviewer)
 
 
 if __name__ == "__main__":
