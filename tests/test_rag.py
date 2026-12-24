@@ -1,0 +1,42 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+from rag import build_index, load_chunks
+
+
+def write_pdf(path, pages):
+    """documents/는 저장소에 없으므로 페이지별 영문 텍스트로 테스트용 PDF를 만든다."""
+    writer = PdfWriter()
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    for text in pages:
+        page = writer.add_blank_page(width=600, height=800)
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+        })
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 10 Tf 10 700 Td ({text}) Tj ET".encode("ascii"))
+        page[NameObject("/Contents")] = writer._add_object(stream)
+    writer.write(path)
+
+
+class RagTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.directory = Path(folder.name)
+        # 첫 페이지는 여러 청크로 나뉠 만큼 길게 만든다.
+        write_pdf(self.directory / "a.pdf", ["alpha " * 300, "beta"])
+        write_pdf(self.directory / "b.pdf", ["gamma"])
+
+
+if __name__ == "__main__":
+    unittest.main()
