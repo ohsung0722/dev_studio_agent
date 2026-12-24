@@ -102,6 +102,9 @@ class CheckAnswerTest(unittest.TestCase):
         message = ToolMessage(content=content, name="search_documents", tool_call_id="1")
         return check_answer({"question": "잠긴 계정은?", "draft": draft, "messages": [message]}, self.reviewer)
 
+    def test_supported_answer_passes(self):
+        self.assertTrue(self.check("거절합니다. [a.pdf p.3]", passed())["supported"])
+
 
 if __name__ == "__main__":
     unittest.main()
