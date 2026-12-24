@@ -60,6 +60,11 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(load_data()["issues"][0]["status"], "IN_PROGRESS")
         self.check_answer.assert_not_called()
 
+    def test_document_answer_is_validated(self):
+        result = run(fake(call("search_documents", query="잠금"), AIMessage(content="거절합니다.")), "잠긴 계정은?")
+        self.assertEqual(result["draft"], "거절합니다.")
+        self.check_answer.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
