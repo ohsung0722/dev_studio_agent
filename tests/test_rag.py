@@ -40,6 +40,10 @@ class RagTest(unittest.TestCase):
     def test_source_is_file_name(self):
         self.assertEqual({c.metadata["source"] for c in load_chunks(self.directory)}, {"a.pdf", "b.pdf"})
 
+    def test_page_starts_at_one(self):
+        pages = {(c.metadata["source"], c.metadata["page"]) for c in load_chunks(self.directory)}
+        self.assertEqual(pages, {("a.pdf", 1), ("a.pdf", 2), ("b.pdf", 1)})
+
 
 if __name__ == "__main__":
     unittest.main()
