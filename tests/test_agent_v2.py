@@ -112,6 +112,10 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertEqual(payload["answer"], "거절합니다. [a.pdf p.3]")
         self.assertEqual(payload["tool_results"], [{"tool": "search_documents", "content": EVIDENCE}])
 
+    def test_unsupported_answer_returns_reviewer_feedback(self):
+        result = self.check("허용합니다. [a.pdf p.3]", {"supported": False, "feedback": "근거와 반대입니다."})
+        self.assertEqual(result, {"supported": False, "feedback": "근거와 반대입니다."})
+
 
 if __name__ == "__main__":
     unittest.main()
