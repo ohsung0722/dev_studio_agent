@@ -86,6 +86,10 @@ class HybridSearchTest(unittest.TestCase):
     def test_higher_rank_comes_first(self):
         self.assertEqual(found_ids(ranked("a", "b", "c"), ranked("c", "a")), ["a", "c", "b"])
 
+    def test_chunk_found_by_one_retriever_is_kept(self):
+        self.assertEqual(found_ids(ranked("a"), ranked()), ["a"])
+        self.assertEqual(found_ids(ranked(), ranked("b")), ["b"])
+
 
 if __name__ == "__main__":
     unittest.main()
