@@ -20,7 +20,7 @@ RRF_K = 60  # 역순위 점수의 관례적 상수. 클수록 1위와 하위 순
 
 def load_chunks(directory=DOCUMENTS):
     """PDF 페이지를 청크로 나누고 출처·페이지·청크 ID를 붙인다."""
-    splitter = RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=50)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100)
 
     chunks = []
 
