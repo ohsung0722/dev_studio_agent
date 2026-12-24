@@ -168,6 +168,10 @@ class ReflectionTest(unittest.TestCase):
         self.assertIn("[a.pdf p.9]", payload["feedback"])
         self.assertEqual(payload["tool_results"], [{"tool": "search_documents", "content": EVIDENCE}])
 
+    def test_revision_does_not_run_tools_again(self):
+        self.run_with("거절합니다. [a.pdf p.9]", "거절합니다. [a.pdf p.3]")
+        self.assertEqual(self.searches, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
