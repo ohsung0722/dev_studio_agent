@@ -55,6 +55,13 @@ class RagTest(unittest.TestCase):
             expected = words[chunk.metadata["source"], chunk.metadata["page"]]
             self.assertEqual(set(chunk.page_content.split()), {expected})
 
+    def test_index_registers_same_chunks_in_chroma_and_bm25(self):
+        vector, keyword = build_index(self.directory, DeterministicFakeEmbedding(size=8))
+        self.addCleanup(vector.vectorstore.delete_collection)
+        expected = {c.metadata["chunk_id"] for c in load_chunks(self.directory)}
+        self.assertEqual(set(vector.vectorstore.get()["ids"]), expected)
+        self.assertEqual({d.metadata["chunk_id"] for d in keyword.docs}, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
