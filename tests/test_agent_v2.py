@@ -65,6 +65,13 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(result["draft"], "거절합니다.")
         self.check_answer.assert_called_once()
 
+    def test_domain_call_after_search_still_validates(self):
+        model = fake(call("search_documents", query="잠금"), call("list_issues", project_id="PROJ-001"),
+                     AIMessage(content="ISSUE-001은 TODO입니다."))
+        result = run(model, "ISSUE-001 상태와 로그인 요건은?")
+        self.assertEqual(result["draft"], "ISSUE-001은 TODO입니다.")
+        self.check_answer.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
