@@ -44,6 +44,11 @@ class RagTest(unittest.TestCase):
         pages = {(c.metadata["source"], c.metadata["page"]) for c in load_chunks(self.directory)}
         self.assertEqual(pages, {("a.pdf", 1), ("a.pdf", 2), ("b.pdf", 1)})
 
+    def test_long_page_is_split_with_unique_chunk_ids(self):
+        chunks = load_chunks(self.directory)
+        self.assertGreater(len(chunks), 3)
+        self.assertEqual(len({c.metadata["chunk_id"] for c in chunks}), len(chunks))
+
 
 if __name__ == "__main__":
     unittest.main()
