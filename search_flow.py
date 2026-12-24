@@ -33,8 +33,7 @@ def build_search_graph(retrieve, review):
         return {"relevant": judgment["relevant"], "suggested_query": judgment["rewrite"].strip()}
 
     def rewrite(state):
-        # TODO(Q5): suggested_query를 현재 query로 기록하고 rewrites를 증가시킨다.
-        raise NotImplementedError('Q5 구현 필요')
+        return {"query": state["suggested_query"], "rewrites": state["rewrites"] + 1}
 
     def found(state):
         return {"result": {"status": "found", "evidence": state["evidence"], "rewrites": state["rewrites"]}}
