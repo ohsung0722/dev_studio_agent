@@ -126,6 +126,10 @@ class RerankTest(unittest.TestCase):
         evidence = rerank("질문", self.candidates, self.ranker, limit=1)
         self.assertEqual(evidence, [{"text": "top", "source": "a.pdf", "page": 2}])
 
+    def test_tied_scores_keep_candidate_order(self):
+        evidence = rerank("질문", self.candidates, FakeRanker(dict.fromkeys(["low", "top", "mid", "last"], 0.5)))
+        self.assertEqual([item["text"] for item in evidence], ["low", "top", "mid"])
+
 
 if __name__ == "__main__":
     unittest.main()
