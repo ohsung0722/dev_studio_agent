@@ -41,6 +41,11 @@ class SearchGraphTest(unittest.TestCase):
         self.search(judge(False, "잠긴 계정"), judge(True))
         self.assertEqual(self.originals, ["락 걸린 유저", "락 걸린 유저"])
 
+    def test_same_query_stops(self):
+        result = self.search(judge(False, " 락 걸린 유저 "))
+        self.assertEqual(result, {"status": "insufficient", "evidence": [], "rewrites": 0})
+        self.assertEqual(len(self.queries), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
