@@ -141,5 +141,21 @@ class RouteReviewTest(unittest.TestCase):
         self.assertEqual(route_review({"supported": False, "revisions": 1}), "unverified")
 
 
+class ReflectionTest(unittest.TestCase):
+    def run_with(self, *drafts):
+        """문서를 한 번 검색한 뒤 초안을 차례로 답하고, 도구 실행 횟수를 센다."""
+        self.searches = 0
+
+        @tool
+        def search_documents(query: str) -> str:
+            """문서를 검색한다."""
+            self.searches += 1
+            return EVIDENCE
+
+        self.model = fake(call("search_documents", query="잠금"), *(AIMessage(content=draft) for draft in drafts))
+        workflow = build_workflow(self.model, FakeReviewer(passed(), passed()), search_documents)
+        return workflow.invoke({"question": "잠긴 계정은?", "messages": [HumanMessage(content="잠긴 계정은?")]})
+
+
 if __name__ == "__main__":
     unittest.main()
