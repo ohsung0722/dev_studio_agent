@@ -165,6 +165,12 @@ class SearchToolTest(unittest.TestCase):
         self.search.invoke({"query": "잠금"})
         self.assertEqual(self.reviewed, [("잠금", "잠금")])
 
+    def test_index_and_ranker_are_built_once(self):
+        self.search.invoke({"query": "잠금"})
+        self.search.invoke({"query": "세션"})
+        self.build_index.assert_called_once()
+        self.load_ranker.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
