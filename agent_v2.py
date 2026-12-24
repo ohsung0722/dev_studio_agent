@@ -21,6 +21,7 @@ PROMPT = (
     "문서 근거에 [파일명.pdf p.페이지] 형식으로 출처를 표시하세요. 여러 페이지는 [a.pdf p.1][a.pdf p.2]처럼 괄호 하나에 페이지 하나씩 쓰세요. "
     "근거가 부족하면 확인 불가 항목을 확인된 사실과 구분하세요."
 )
+MAX_REVISIONS = 1
 CITATION = re.compile(r"\[[^\]\n]+\.pdf p\.\d+\]")
 
 
@@ -90,8 +91,11 @@ def check_answer(state, reviewer):
 
 
 def route_review(state):
-    # TODO(Q5): 검증 성공은 finish, 첫 실패는 revise, 두 번째 실패는 unverified로 보낸다.
-    raise NotImplementedError('Q5 구현 필요')
+    if state["supported"]:
+        return "finish"
+    if state["revisions"] < MAX_REVISIONS:
+        return "revise"
+    return "unverified"
 
 
 def build_workflow(model, reviewer, document_tool):
