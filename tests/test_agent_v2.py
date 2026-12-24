@@ -161,6 +161,13 @@ class ReflectionTest(unittest.TestCase):
         self.assertEqual(result["answer"], "거절합니다. [a.pdf p.3]")
         self.assertEqual(result["revisions"], 1)
 
+    def test_revision_sees_draft_feedback_and_same_tool_results(self):
+        self.run_with("거절합니다. [a.pdf p.9]", "거절합니다. [a.pdf p.3]")
+        payload = json.loads(self.model.received[-1][-1].content)
+        self.assertEqual(payload["draft"], "거절합니다. [a.pdf p.9]")
+        self.assertIn("[a.pdf p.9]", payload["feedback"])
+        self.assertEqual(payload["tool_results"], [{"tool": "search_documents", "content": EVIDENCE}])
+
 
 if __name__ == "__main__":
     unittest.main()
