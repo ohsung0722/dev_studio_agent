@@ -49,6 +49,11 @@ class BuildGraphTest(unittest.TestCase):
         self.assertEqual(visited, ["load_preference", "report_a", "report_b", "summarize", "__interrupt__"])
         self.assertEqual(self.graph.get_state(CONFIG).next, ("request_approval",))
 
+    def test_approve_executes(self):
+        self.send({"request": "요청"})
+        self.assertEqual(self.send(Command(resume="approve")), ["request_approval", "execute_approved"])
+        self.assertEqual(self.graph.get_state(CONFIG).next, ())
+
 
 if __name__ == "__main__":
     unittest.main()
