@@ -59,6 +59,11 @@ class BuildGraphTest(unittest.TestCase):
         self.assertEqual(self.send(Command(resume="reject")), ["request_approval", "reject_change"])
         self.assertEqual(self.graph.get_state(CONFIG).next, ())
 
+    def test_again_waits_for_approval_again(self):
+        self.send({"request": "요청"})
+        self.assertEqual(self.send(Command(resume="again")), ["request_approval", "__interrupt__"])
+        self.assertEqual(self.graph.get_state(CONFIG).next, ("request_approval",))
+
 
 if __name__ == "__main__":
     unittest.main()
