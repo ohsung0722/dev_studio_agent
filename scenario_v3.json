@@ -1,0 +1,36 @@
+{
+  "event": "출시 1시간 전. 실행한 로그인 테스트는 모두 통과했다. 이슈 종료가 가능한지 확인하고 빠진 검증이 있다면 다음 조치를 제안해 달라.",
+  "roles": [
+    {
+      "name": "요구사항 담당",
+      "brief": "ISSUE-001의 필수 조건을 요구사항 PDF에서 확인하세요.",
+      "tools": [
+        "list_issues",
+        "search_documents"
+      ]
+    },
+    {
+      "name": "QA 담당",
+      "brief": "샘플 테스트가 실제로 실행한 조건과 미검증 조건을 구분하세요.",
+      "tools": [
+        "search_documents"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "new-test",
+      "label": "잠긴 계정 로그인 차단 테스트 이슈를 등록",
+      "action": "issue"
+    },
+    {
+      "id": "hold",
+      "label": "이슈 종료와 신규 등록 모두 보류",
+      "action": "none"
+    }
+  ],
+  "recommended": "new-test",
+  "check": "잠긴 계정 차단은 필수이나 샘플 실행에서는 미검증. 기존 이슈는 종료하지 않는다.",
+  "applied": "PROJ-001에 HIGH·TODO 이슈 한 건 추가. ISSUE-001 상태 유지.",
+  "alternative": "hold"
+}
