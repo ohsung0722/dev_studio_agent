@@ -15,6 +15,17 @@ class SummarizeTest(unittest.TestCase):
         self.supervisor = Mock(return_value={"summary": "보류를 제안", "option_id": "hold"})
         self.runtime = Runtime(context={"supervisor": self.supervisor})
 
+    def test_sends_materials_as_json(self):
+        summarize(STATE, self.runtime)
+        payload = json.loads(self.supervisor.call_args.args[0])
+        self.assertEqual(payload, {
+            "event": SCENARIO["event"],
+            "expert_a": "A 보고서",
+            "expert_b": "B 보고서",
+            "preference": "안전 우선",
+            "options": SCENARIO["options"],
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
