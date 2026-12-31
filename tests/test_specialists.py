@@ -51,6 +51,16 @@ class BuildSpecialistsTest(unittest.TestCase):
         self.assertIsInstance(self.experts, tuple)
         self.assertEqual(len(self.experts), 2)
 
+    def test_each_role_gets_only_its_tools_and_prompt(self):
+        for expert in self.experts:
+            expert("요청")
+        (tools_a, messages_a), (tools_b, messages_b) = self.calls[0], self.calls[2]
+        self.assertEqual(tools_a, ["list_issues", "search_documents"])
+        self.assertEqual(tools_b, ["search_documents"])
+        self.assertIn("요구사항 담당", messages_a[0].text)
+        self.assertIn("QA 담당", messages_b[0].text)
+        self.assertEqual(messages_a[1].text, "요청")
+
 
 if __name__ == "__main__":
     unittest.main()
