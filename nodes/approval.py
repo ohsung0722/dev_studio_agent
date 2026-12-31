@@ -42,8 +42,15 @@ def route_approval(state: MissionState):
 
 
 def execute_approved(state: MissionState):
-    # TODO(Q5): 확정된 옵션과 미션 ID·원본 상태로 승인 작업을 적용한다.
-    raise NotImplementedError('Q5 구현 필요')
+    """승인된 선택지를 업무 데이터에 반영한다."""
+    # 1단계: 승인된 선택지를 찾는다.
+    option = choose_option(state["option_id"])
+
+    # 2단계: 반영한다. 데이터가 바뀌었는지와 이미 반영했는지는 apply_approved가 검사한다.
+    result = apply_approved(option, state["operation_id"], state["baseline"])
+
+    # 3단계: 화면에 보여 줄 결과를 저장한다.
+    return {"result": result}
 
 
 def reject_change(state: MissionState):
