@@ -49,8 +49,8 @@ def context():
 
 
 def build_checkpointer():
-    # TODO(Q3): InMemorySaver 인스턴스를 만들어 반환한다.
-    raise NotImplementedError('Q3 구현 필요')
+    checkpointer = InMemorySaver()
+    return checkpointer
 
 
 def pending(snapshot):
