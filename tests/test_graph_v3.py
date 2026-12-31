@@ -64,6 +64,9 @@ class BuildGraphTest(unittest.TestCase):
         self.assertEqual(self.send(Command(resume="again")), ["request_approval", "__interrupt__"])
         self.assertEqual(self.graph.get_state(CONFIG).next, ("request_approval",))
 
+    def test_store_is_connected(self):
+        self.assertIs(self.graph.store, self.store)
+
 
 if __name__ == "__main__":
     unittest.main()
