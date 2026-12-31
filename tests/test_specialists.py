@@ -47,6 +47,10 @@ class BuildSpecialistsTest(unittest.TestCase):
         self.calls = []
         self.experts = build_specialists(FakeModel(calls=self.calls), search_documents)
 
+    def test_returns_two_functions_in_tuple(self):
+        self.assertIsInstance(self.experts, tuple)
+        self.assertEqual(len(self.experts), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
