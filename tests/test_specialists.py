@@ -61,6 +61,14 @@ class BuildSpecialistsTest(unittest.TestCase):
         self.assertIn("QA 담당", messages_b[0].text)
         self.assertEqual(messages_a[1].text, "요청")
 
+    def test_report_is_final_text_after_tool_result(self):
+        before = STATE_PATH.read_bytes()
+        report_a, report_b = (expert("요청") for expert in self.experts)
+        self.assertTrue(report_a.startswith("보고서: "))
+        self.assertIn("ISSUE-001", report_a)
+        self.assertIn("qa_rules.pdf", report_b)
+        self.assertEqual(STATE_PATH.read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
