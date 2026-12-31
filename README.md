@@ -1,46 +1,54 @@
-# DEV STUDIO [V2] RAG Agent
+# DEV STUDIO [V3] Multi-Agent
 
-로그인 요구사항과 QA 규칙을 읽고 완료 전에 확인할 항목을 정리합니다.
+요구사항과 테스트 결과를 대조합니다. 빠진 테스트를 새 이슈로 등록할지 결정합니다.
 
 ## 실습 순서
 
 | 단계 | 과제 | 관련 파일 |
 | --- | --- | --- |
-| Q1 | PDF를 페이지별로 나누고 색인 만들기 | rag.py |
-| Q2 | 벡터 검색과 키워드 검색 결과 합치기 | rag.py |
-| Q3 | 질문과 관련성이 높은 청크 고르기 | rag.py |
-| Q4 | 요청에 맞게 도구 선택하기 | agent_v2.py, rag.py |
-| Q5 | 검색 결과와 답변의 근거 확인하기 | agent_v2.py, search_flow.py |
-| Q6 | [V2] 테스트 및 제출 | EVALUATION.md |
+| Q1 | 담당자별 Agent 구성하기 | nodes/specialists.py |
+| Q2 | 두 보고서를 비교해 대안 제시하기 | graph_v3.py, nodes/supervisor.py |
+| Q3 | 승인 대기 상태 조회 및 재개 | run_v3.py |
+| Q4 | 사용자별 선호 저장하기 | nodes/memory.py |
+| Q5 | 승인·거절·수정 처리하기 | nodes/approval.py |
+| Q6 | [V3] 테스트 및 제출 | EVALUATION.md |
 
 ## 설치와 실행
 
-V1 저장소에서 `v2` 브랜치를 만들고 키트 안의 파일을 기존 프로젝트 폴더에 복사하세요. 이전 버전의 `README.md`와 `EVALUATION.md`는 이름을 바꿔 보관하세요.
+V2 저장소에서 `v3` 브랜치를 만들고 키트 안의 파일을 기존 프로젝트 폴더에 복사하세요. 이전 버전의 `README.md`와 `EVALUATION.md`는 이름을 바꿔 보관하세요.
 
 가상환경을 활성화한 뒤 아래 명령으로 패키지를 설치하세요. 기존 `.env`를 그대로 사용하세요. 파일이 없다면 프로젝트 최상위 폴더에 `.env.example`을 복사해 `.env`를 만들고 `OPENAI_API_KEY=` 뒤에 발급받은 키를 입력하세요.
 
 ```powershell
-python -m pip install -r requirements-v2.txt
+python -m pip install -r requirements-v3.txt
 ```
 
-검색할 PDF는 저장소에 포함되지 않습니다. 저장소를 새로 받았다면 프로젝트 최상위 폴더에 `documents/`를 만들고 `login_requirements.pdf`와 `qa_rules.pdf`를 넣으세요.
+두 담당자의 보고서를 비교한 뒤 다음 중 하나를 선택하세요.
 
-문서 검색을 처음 실행할 때 PDF를 읽어 메모리에 Chroma 인덱스를 만들고 CPU용 리랭커(`BAAI/bge-reranker-v2-m3`)를 내려받습니다. 대화와 검증에는 `gpt-6-luna`, 임베딩에는 `text-embedding-3-small`을 사용합니다.
+- `new-test`　잠긴 계정 로그인 차단 테스트 이슈를 등록
+- `hold`　이슈 종료와 신규 등록 모두 보류
 
-V1을 끝내지 못했다면 제출 후 제공된 기준 답안에서 시작하세요.
+TODO를 완성한 뒤 `python run_v3.py`를 실행하세요.
 
-TODO를 완성한 뒤 `python run_v2.py`를 실행하세요.
+## 승인 절차
+
+1. `start user1 t1`을 입력한 뒤 선호와 요청을 입력하세요.
+2. `show user1 t1`으로 승인 대기 중인 제안을 확인하세요.
+3. 승인하려면 `approve user1 t1`, 거절하려면 `reject user1 t1`을 입력하세요.
+4. 다른 대안을 선택할 때는 `edit user1 t1 OPTION`의 `OPTION`을 화면에 표시된 ID로 바꾸세요. 수정 후에는 다시 승인해야 합니다.
+
+`user1`은 사용자 ID, `t1`은 스레드 ID입니다. 프로그램을 종료하면 메모리에 보관한 승인 대기 상태와 사용자 선호는 사라집니다. 이미 저장한 데이터는 `data/state.json`에 남습니다.
 
 ## 구현 기준
 
-**Q1**　PDF를 한 페이지씩 읽고 검색할 단위인 청크로 나누세요. 각 청크에 파일명(`source`), 1부터 시작하는 페이지 번호(`page`), 고유 ID(`chunk_id`)를 기록하고 Chroma와 BM25에 같은 청크를 등록하세요.
+**Q1**　`scenario_v3.json`에서 각 역할에 지정한 읽기 전용 도구만 연결하세요. 요청 문자열을 받아 보고서를 문자열로 반환하는 함수 두 개를 튜플로 묶어 반환하세요.
 
-**Q2**　두 검색 결과를 `chunk_id`별로 묶으세요. 각 검색 순위를 점수로 환산한 뒤 같은 청크의 점수를 더해 높은 순으로 정렬하세요.
+**Q2**　두 보고서와 상황, 사용자 선호, 선택지를 JSON 문자열로 변환해 Supervisor에 전달하세요. `summary`는 `proposal`에 저장하고, `option_id`가 허용 목록에 없으면 `recommended`를 사용하세요. 선호 조회 → 담당자 A → 담당자 B → Supervisor → 승인 순으로 노드를 연결하세요.
 
-**Q3**　질문과 각 청크의 본문을 한 쌍으로 묶어 CPU에서 Cross-Encoder 점수를 계산하세요. 점수가 높은 순서대로 최대 `limit`개를 선택하세요.
+**Q3**　`build_checkpointer()`에서 `InMemorySaver`를 반환하세요. 프로그램을 시작할 때 그래프와 체크포인터를 한 번만 만들고 모든 명령에서 재사용하세요.
 
-**Q4**　`bind_tools`로 V1 도구와 문서 검색 도구를 연결하고 병렬 호출을 끄세요. 도구를 실행한 뒤 모델에 결과를 전달하세요. 문서를 검색했다면 답변 초안을 검증하고, 그 외에는 최종 답변으로 종료하세요.
+**Q4**　Store에서 네임스페이스는 `("v3_preferences", user_id)`, 키는 `profile`로 지정하세요. `preference`와 새 `operation_id`를 반환하고 `baseline`에는 `current_snapshot()`의 결과를 기록하세요. `decision`과 `result`는 비워 두세요.
 
-**Q5**　검색 근거가 부족하면 새 검색어로 한 번만 더 검색하세요. 검색어가 같거나 두 번째 검색도 실패하면 중단하세요. 답변의 내용과 출처를 검사하고, 오류가 있으면 기존 검색 결과만으로 한 번 수정하세요. 다시 검증에 실패하면 `unverified`로 종료하세요.
+**Q5**　`interrupt`로 제안과 대안을 보여 주세요. 수정하면 선택한 ID를 검사하고 `again`으로 돌아가 다시 승인을 받으세요. `reject`에서는 데이터를 유지하고 `approve`에서만 변경 직전의 상태를 검증한 뒤 저장하세요.
 
-`EVALUATION.md`의 사례를 확인한 뒤 `v2` 브랜치에서 PR을 제출하세요.
+`EVALUATION.md`의 사례를 확인한 뒤 `v3` 브랜치에서 PR을 제출하세요.
