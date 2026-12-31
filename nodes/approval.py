@@ -9,6 +9,19 @@ def request_approval(state: MissionState):
     raise NotImplementedError('Q5 구현 필요')
 
 
+def build_message(state):
+    """승인 화면에 보여 줄 제안과 선택지 목록을 만든다."""
+    selected = choose_option(state["option_id"])
+    lines = [
+        f"제안 · {state['proposal']}",
+        f"현재 선택 · {selected['id']} ({selected['label']})",
+        "선택지",
+    ]
+    for option in SCENARIO["options"]:
+        lines.append(f"- {option['id']}: {option['label']}")
+    return "\n".join(lines)
+
+
 def route_approval(state: MissionState):
     return state["decision"]
 
