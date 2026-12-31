@@ -30,6 +30,11 @@ class SummarizeTest(unittest.TestCase):
         result = summarize(STATE, self.runtime)
         self.assertEqual(result, {"proposal": "보류를 제안", "option_id": "hold"})
 
+    def test_unknown_option_becomes_recommended(self):
+        self.supervisor.return_value = {"summary": "삭제를 제안", "option_id": "delete-all"}
+        result = summarize(STATE, self.runtime)
+        self.assertEqual(result, {"proposal": "삭제를 제안", "option_id": SCENARIO["recommended"]})
+
 
 if __name__ == "__main__":
     unittest.main()
