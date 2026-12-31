@@ -24,8 +24,18 @@ PROMPT = """당신은 {name}입니다. {brief}
 
 
 def build_specialists(model, search_tool):
-    # TODO(Q1): 역할마다 읽기 전용 도구를 선택해 전문 Agent를 두 개 구성한다.
-    raise NotImplementedError('Q1 구현 필요')
+    """시나리오의 두 역할을 각각 보고서 작성 함수로 만들어 튜플로 반환한다."""
+    # 1단계: 도구를 이름으로 찾을 수 있게 정리하기
+    tools_by_name = {'search_documents' : search_tool}
+    for function in DOMAIN_TOOLS:
+        tools_by_name[function.__name__] = function
+
+    # 2단계: 역할마다 agent 한 개씩 만들기
+    role_a, role_b = SCENARIO['roles']
+    expert_a = build_specialist(model, role_a, tools_by_name)
+    expert_b = build_specialist(model, role_b, tools_by_name)
+
+    return expert_a, expert_b
 
 
 def build_specialist(model, role, tools_by_name):
