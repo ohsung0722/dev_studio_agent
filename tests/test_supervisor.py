@@ -26,6 +26,10 @@ class SummarizeTest(unittest.TestCase):
             "options": SCENARIO["options"],
         })
 
+    def test_allowed_option_is_kept(self):
+        result = summarize(STATE, self.runtime)
+        self.assertEqual(result, {"proposal": "보류를 제안", "option_id": "hold"})
+
 
 if __name__ == "__main__":
     unittest.main()
