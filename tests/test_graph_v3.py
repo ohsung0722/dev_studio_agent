@@ -44,6 +44,11 @@ class BuildGraphTest(unittest.TestCase):
             visited.extend(update)
         return visited
 
+    def test_runs_in_order_and_waits_for_approval(self):
+        visited = self.send({"request": "요청"})
+        self.assertEqual(visited, ["load_preference", "report_a", "report_b", "summarize", "__interrupt__"])
+        self.assertEqual(self.graph.get_state(CONFIG).next, ("request_approval",))
+
 
 if __name__ == "__main__":
     unittest.main()
